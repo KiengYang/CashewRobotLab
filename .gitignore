@@ -1,0 +1,37 @@
+# Datasets (large binary/raw data - version separately, see CLAUDE.md)
+Datasets/*
+!Datasets/README.md
+
+# CAD exports (large binaries - track source under CAD/source via Git LFS if needed)
+CAD/exports/
+CAD/*.step
+CAD/*.stl
+CAD/*.sldprt
+CAD/*.f3d
+
+# Backups
+Backups/*.tar.gz
+
+# ROS2 build artifacts
+ROS2_WS/build/
+ROS2_WS/install/
+ROS2_WS/log/
+
+# Simulation large assets
+Simulations/**/*.stl
+Simulations/**/*.dae
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Editor
+.vscode/
+.DS_Store
+
+# Obsidian workspace/local state (keep shared config, ignore local UI state)
+ObsidianVault/CashewRobotLab/.obsidian/workspace.json
+ObsidianVault/CashewRobotLab/.obsidian/workspace-mobile.json
