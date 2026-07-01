@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scaffold a new experiment: artifact folder under Experiments/ + vault note under
-# ObsidianVault/CashewRobotLab/05-Experiments/, from Experiment Log Template.
+# ObsidianVault/CashewRobotLab/07_Data/, from the Experiment_Log template.
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -14,11 +14,11 @@ DATE="$(date +%Y-%m-%d)"
 SLUG="${DATE}-${NAME}"
 
 ARTIFACT_DIR="$ROOT_DIR/Experiments/$SLUG"
-VAULT_DIR="$ROOT_DIR/ObsidianVault/CashewRobotLab/05-Experiments"
-TEMPLATE="$ROOT_DIR/ObsidianVault/CashewRobotLab/15-Templates/Experiment Log Template.md"
+VAULT_DIR="$ROOT_DIR/ObsidianVault/CashewRobotLab/07_Data"
+TEMPLATE="$ROOT_DIR/ObsidianVault/CashewRobotLab/08_Templates/Experiment_Log.md"
 NOTE="$VAULT_DIR/$SLUG.md"
 
-mkdir -p "$ARTIFACT_DIR"
+mkdir -p "$ARTIFACT_DIR" "$VAULT_DIR"
 
 if [[ -f "$NOTE" ]]; then
   echo "Note already exists: $NOTE" >&2
@@ -26,7 +26,7 @@ if [[ -f "$NOTE" ]]; then
 fi
 
 sed \
-  -e "s/{{title}}/$NAME/g" \
+  -e "s/# Experiment Title/# $NAME/g" \
   -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$NOTE"
 

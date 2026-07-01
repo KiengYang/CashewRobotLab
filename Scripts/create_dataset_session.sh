@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scaffold a new dataset collection session: folder under Datasets/ + vault note
-# under ObsidianVault/CashewRobotLab/06-Datasets/, from Dataset Collection Template.
+# under ObsidianVault/CashewRobotLab/07_Data/, from the Dataset_Collection template.
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -14,11 +14,11 @@ DATE="$(date +%Y-%m-%d)"
 SLUG="${DATE}-${NAME}"
 
 DATA_DIR="$ROOT_DIR/Datasets/$SLUG"
-VAULT_DIR="$ROOT_DIR/ObsidianVault/CashewRobotLab/06-Datasets"
-TEMPLATE="$ROOT_DIR/ObsidianVault/CashewRobotLab/15-Templates/Dataset Collection Template.md"
+VAULT_DIR="$ROOT_DIR/ObsidianVault/CashewRobotLab/07_Data"
+TEMPLATE="$ROOT_DIR/ObsidianVault/CashewRobotLab/08_Templates/Dataset_Collection.md"
 NOTE="$VAULT_DIR/$SLUG.md"
 
-mkdir -p "$DATA_DIR"/{raw,annotated}
+mkdir -p "$DATA_DIR"/{raw,annotated} "$VAULT_DIR"
 
 if [[ -f "$NOTE" ]]; then
   echo "Note already exists: $NOTE" >&2
@@ -26,7 +26,8 @@ if [[ -f "$NOTE" ]]; then
 fi
 
 sed \
-  -e "s/{{dataset_name}}/$SLUG/g" \
+  -e "s/# Dataset Name/# $SLUG/g" \
+  -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$NOTE"
 
 echo "Created dataset folder: $DATA_DIR"

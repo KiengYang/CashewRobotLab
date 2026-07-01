@@ -2,12 +2,11 @@
 Datasets/*
 !Datasets/README.md
 
-# CAD exports (large binaries - track source under CAD/source via Git LFS if needed)
+# CAD exports (regenerable from CAD/source/, not tracked)
 CAD/exports/
-CAD/*.step
-CAD/*.stl
-CAD/*.sldprt
-CAD/*.f3d
+
+# Note: CAD/source/*.step, *.stp, *.sldprt, *.sldasm, *.f3d ARE tracked, via Git LFS
+# (see .gitattributes)
 
 # Backups
 Backups/*.tar.gz

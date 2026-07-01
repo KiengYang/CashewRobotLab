@@ -14,6 +14,7 @@ CAD/
 
 ## Conventions
 
-- Large binary CAD files should use Git LFS (`git lfs track "*.step" "*.stl" "*.sldprt" ...`).
-- Log major design revisions in `ObsidianVault/CashewRobotLab/13-Decisions/`, linked from `07-Hardware/CAD Design.md`.
+- `source/*.step`, `*.stp`, `*.sldprt`, `*.sldasm`, `*.f3d` are tracked via Git LFS (see repo-root `.gitattributes`).
+- Current source: `source/robot-cashew.step`.
+- Log major design revisions in the relevant Phase note under `ObsidianVault/CashewRobotLab/03_Projects/Cashew_Mobile_Robot/Phase_2_3D_CAD_and_URDF/`.
 - Exported STL meshes used in Gazebo/PyBullet simulation should be referenced (not duplicated) from `../Simulations/`.

@@ -1,0 +1,5 @@
+CAD/source/*.step filter=lfs diff=lfs merge=lfs -text
+CAD/source/*.stp filter=lfs diff=lfs merge=lfs -text
+CAD/source/*.sldprt filter=lfs diff=lfs merge=lfs -text
+CAD/source/*.sldasm filter=lfs diff=lfs merge=lfs -text
+CAD/source/*.f3d filter=lfs diff=lfs merge=lfs -text

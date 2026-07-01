@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scaffold a new paper: folder under Papers/ + vault note under
-# ObsidianVault/CashewRobotLab/10-Publications/, from Publication Notes Template.
+# ObsidianVault/CashewRobotLab/05_Drafts/, from the Publication_Notes template.
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -10,13 +10,14 @@ fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAME="$1"
+DATE="$(date +%Y-%m-%d)"
 
 PAPER_DIR="$ROOT_DIR/Papers/$NAME"
-VAULT_DIR="$ROOT_DIR/ObsidianVault/CashewRobotLab/10-Publications"
-TEMPLATE="$ROOT_DIR/ObsidianVault/CashewRobotLab/15-Templates/Publication Notes Template.md"
+VAULT_DIR="$ROOT_DIR/ObsidianVault/CashewRobotLab/05_Drafts"
+TEMPLATE="$ROOT_DIR/ObsidianVault/CashewRobotLab/08_Templates/Publication_Notes.md"
 NOTE="$VAULT_DIR/$NAME.md"
 
-mkdir -p "$PAPER_DIR"/{src,figures,submission}
+mkdir -p "$PAPER_DIR"/{src,figures,submission} "$VAULT_DIR"
 
 if [[ -f "$NOTE" ]]; then
   echo "Note already exists: $NOTE" >&2
@@ -24,7 +25,8 @@ if [[ -f "$NOTE" ]]; then
 fi
 
 sed \
-  -e "s/{{paper_title}}/$NAME/g" \
+  -e "s/# Publication Notes: Title/# Publication Notes: $NAME/g" \
+  -e "s/{{date}}/$DATE/g" \
   "$TEMPLATE" > "$NOTE"
 
 echo "Created paper folder: $PAPER_DIR"

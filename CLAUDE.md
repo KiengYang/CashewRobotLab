@@ -13,7 +13,7 @@ This repository is the operating system for a master's thesis project:
 5. Define and evaluate a supervised-autonomy interaction model that balances operator workload against system reliability.
 6. Produce field-trial evidence and at least one publishable contribution from the work.
 
-Full detail lives in the Obsidian vault: `ObsidianVault/CashewRobotLab/01-Thesis/Thesis Master Page.md` and `Research Questions.md`.
+Full detail lives in the Obsidian vault: `ObsidianVault/CashewRobotLab/03_Projects/Project - Cashew Mobile Robot.md`, `04_Maps_of_Content/MOC - Robot System.md`, and `05_Drafts/Research Questions and Gaps.md`.
 
 ## Research Goals (this repository's job)
 
@@ -25,29 +25,52 @@ Full detail lives in the Obsidian vault: `ObsidianVault/CashewRobotLab/01-Thesis
 
 ```
 CashewRobotLab/
-├── ObsidianVault/CashewRobotLab/   # All documentation, notes, dashboards (see vault's own structure)
+├── ObsidianVault/CashewRobotLab/   # Research vault — see its own structure below
 ├── Projects/                       # Sub-projects / standalone code efforts not part of ROS2_WS
 ├── ROS2_WS/                        # ROS2 workspace (src/ for packages)
-├── CAD/                            # CAD source files, exports (STEP/STL), BOM
-├── Datasets/                       # Raw + annotated data, versioned by folder name
+├── CAD/
+│   ├── source/                     # Native/exchange CAD files (STEP, SolidWorks, Fusion360) — Git LFS tracked
+│   └── exports/                    # Regenerable exports (STL, DXF) — not tracked in git
+├── Datasets/                       # Raw + annotated data, versioned by folder name — not tracked in git
 ├── Simulations/                    # Gazebo worlds, PyBullet scripts, scenario configs
-├── Experiments/                    # Experiment run artifacts (logs, plots, raw output) — paired with vault Experiment Logs
+├── Experiments/                    # Experiment run artifacts (logs, plots, raw output)
 ├── Papers/                         # Paper drafts, LaTeX/Markdown sources, figures
 ├── Scripts/                        # Automation scripts (backup, scaffolding)
 └── Backups/                        # Local backup archives (see backup.sh)
 ```
 
-- Every top-level folder has its own `README.md` explaining its contents and conventions.
+### Obsidian vault structure (`ObsidianVault/CashewRobotLab/`)
+
+This is a Zettelkasten-style research vault (not a numbered project-management vault). Its own `AGENTS.md` and `README.md` are authoritative for how to use it day to day; the summary below is just for orientation:
+
+| Folder | Purpose |
+|---|---|
+| `00_Inbox` | Raw ideas, unsorted notes, pasted sources |
+| `01_Literature_Notes` | One note per paper/source (`AuthorYear - Short Title.md`) |
+| `02_Permanent_Notes` | Atomic concept notes (`Concept - specific idea.md`) |
+| `03_Projects` | Active research projects, phase plans, literature review matrix |
+| `04_Maps_of_Content` | Topic hub notes (`MOC - Topic.md`) |
+| `05_Drafts` | Manuscript drafts, publication notes, research questions |
+| `06_Methods` | Reusable equations, modeling methods, ROS2/CAD/math notes |
+| `07_Data` | Experiment logs, result tables, dataset collection notes |
+| `08_Templates` | Reusable Obsidian templates (Experiment_Log, Dataset_Collection, Meeting_Notes, Weekly_Progress_Report, Failure_Analysis, Hardware_Test_Report, Publication_Notes, Thesis_Chapter_Notes, Research_Project, Literature_Note) |
+| `09_Agents` | Codex/Claude agent prompts for research subtasks |
+| `99_Archive` | Old or inactive material |
+
+- Every top-level filesystem folder has its own `README.md` explaining its contents and conventions.
+- Filesystem folders (CAD, Datasets, etc.) use plain names, no numeric prefixes. Vault folders keep their existing `00_`–`09_`/`99_` prefixes — don't renumber; extend within an existing folder or add to `99_Archive` for deprecated material.
 - Vault notes reference filesystem paths using plain paths (e.g. `Datasets/2026-07-cashew-field-01/`), not vault links, since those folders are outside the vault.
-- Filesystem folders/files: no numeric prefixes. Vault folders: numeric prefixes (`00-`, `01-`, …) fix sort order in Obsidian's file explorer — don't renumber existing folders; append new ones at the next free number or file under `03-Knowledge` / `16-Archive`.
 
 ## Documentation Standards
 
-- Every new topic note gets frontmatter with at least `tags:`.
+Follow the vault's own `AGENTS.md` (frontmatter schemas, citation rules, note naming, editing rules). Key points:
+
+- Literature notes use `type: literature` frontmatter with `status: unread | reading | summarized | synthesized`.
+- Permanent notes use `type: permanent` frontmatter with `status: seedling | growing | evergreen`.
+- Never fabricate paper details (authors, dates, DOI, results). Mark missing bibliographic metadata `unknown`.
 - Cross-link liberally using `[[Note Name]]` — an unresolved link is fine, it marks a note worth writing later.
-- Every experiment, dataset session, hardware test, meeting, and publication gets a note from the matching template in `ObsidianVault/CashewRobotLab/15-Templates/`. Don't invent ad-hoc formats for things a template already covers.
-- Significant design/scope decisions go in `13-Decisions/` using the decision entry format in `Risks and Mitigations.md`, dated in ISO format (YYYY-MM-DD).
-- Dashboards (`Home Dashboard.md`, `Thesis Dashboard.md`, etc.) use Dataview queries; install the Dataview community plugin in Obsidian for them to render live. Don't hand-maintain duplicate manual lists in dashboards — let Dataview do it.
+- Every experiment, dataset session, hardware test, meeting, and publication gets a note from the matching template in `08_Templates/`. Don't invent ad-hoc formats for things a template already covers.
+- Significant design/scope decisions go in the relevant `Project - ...` or `Phase ...` note's Decisions table, dated in ISO format (YYYY-MM-DD).
 
 ## Coding Standards
 
@@ -58,41 +81,33 @@ CashewRobotLab/
 
 ## Experiment Procedures
 
-1. Before running an experiment, create a note from `Experiment Log Template` (or run `Scripts/create_experiment.sh <name>`), filed in `ObsidianVault/CashewRobotLab/05-Experiments/`.
+1. Before running an experiment, create a note from the `Experiment_Log` template (or run `Scripts/create_experiment.sh <name>`), filed in `ObsidianVault/CashewRobotLab/07_Data/`.
 2. Record the exact code commit hash and dataset version used.
-3. Store raw output artifacts (logs, plots, videos) in `Experiments/<experiment-name>/`, and link them from the vault note.
-4. If something fails unexpectedly, write a `Failure Analysis Template` note rather than just fixing and moving on — root cause matters more than the immediate patch for a thesis.
-5. Update the relevant dashboard is automatic (Dataview queries the folder) — no manual dashboard editing needed.
+3. Store raw output artifacts (logs, plots, videos) in `Experiments/<date>-<experiment-name>/`, and link them from the vault note.
+4. If something fails unexpectedly, write a `Failure_Analysis` note rather than just fixing and moving on — root cause matters more than the immediate patch for a thesis.
 
 ## Dataset Versioning
 
-- Each dataset collection session gets its own folder: `Datasets/<YYYY-MM-DD>-<short-description>/`.
-- Each folder contains a `manifest.md` or reuses the `Dataset Collection Template` note (linked, not duplicated) describing collection method, annotation schema, and known limitations.
+- Each dataset collection session gets its own folder: `Datasets/<YYYY-MM-DD>-<short-description>/`, scaffolded via `Scripts/create_dataset_session.sh <name>` alongside a matching `Dataset_Collection`-based note in `07_Data/`.
 - Treat datasets as immutable once referenced by a paper/thesis chapter: new annotations or corrections create a new version folder (`-v2`, `-v3`) rather than mutating in place, so old experiment results stay reproducible.
-- Large binary data should use Git LFS (`git lfs install` — see `Scripts/` setup) or stay untracked with a `.gitignore` entry plus a note of where the authoritative copy lives (external drive/cloud), since raw sensor data is usually too large for a plain git repo.
+- `Datasets/` is git-ignored (raw sensor data is too large for plain git); the authoritative copy's location (external drive/cloud) should be documented in the dataset's vault note.
 
 ## Git Workflow
 
-- `main`/`master` stays in a working state; use short-lived feature branches for CAD-affecting, mechanism-affecting, or breaking software changes.
+- `master` stays in a working state; use short-lived feature branches for CAD-affecting, mechanism-affecting, or breaking software changes.
 - Commit messages: imperative mood, explain *why* not just *what* (e.g. "Add exception-based escalation trigger for low-confidence detections" not "update code").
-- Large binaries (CAD exports, raw sensor data, video) belong in Git LFS or excluded via `.gitignore` with the authoritative location documented in the relevant README — don't bloat the repo history with multi-GB blobs.
+- Large binaries: CAD files under `CAD/source/` (STEP, SolidWorks, Fusion360) are tracked via **Git LFS** (see `.gitattributes`). `CAD/exports/`, `Datasets/`, and `Backups/*.tar.gz` are git-ignored instead — they're regenerable or too large even for LFS.
 - Only commit when explicitly asked; don't auto-commit generated notes/scaffolding.
 
 ## Decision Logging Procedure
 
-1. When a decision changes scope, design, or research direction, write it in `ObsidianVault/CashewRobotLab/13-Decisions/` using the format:
-   ```
-   ## [Decision Title] — YYYY-MM-DD
-   **Decision:**
-   **Rationale:**
-   **Alternatives Considered:**
-   **Consequences:**
-   ```
-2. Link the decision note from whatever topic note it affects (e.g., a pickup mechanism redesign links from `Pickup Mechanism.md`).
-3. Advisor-meeting decisions get logged the same way, cross-referenced from the corresponding `Meeting Notes` entry.
+1. When a decision changes scope, design, or research direction, add a row to the Decisions table in the relevant `Project - ...` note (e.g. `03_Projects/Project - Cashew Mobile Robot.md`) or the active Phase note, dated in ISO format (YYYY-MM-DD): Decision / Reason.
+2. Link the decision from whatever topic note it affects (e.g., a separation-mechanism redesign links from `02_Permanent_Notes/Cashew Nut Separation Mechanism.md`).
+3. Advisor-meeting decisions get logged the same way, cross-referenced from the corresponding `Meeting_Notes`-based entry.
 
 ## Known Environment State
 
 - Docker and Docker Compose plugin are installed; user is already in the `docker` group.
 - ROS2 and Gazebo are **not yet installed** as of this writing — install a supported distro (Jazzy on Ubuntu 24.04) deliberately, matching the workspace's target ROS2 version, rather than defaulting to whatever's newest.
-- Obsidian is installed via snap.
+- Obsidian is installed via snap. Community plugins already configured in the vault: Dataview, Excalidraw, ExcaliBrain.
+- CAD source lives at `CAD/source/robot-cashew.step` (Git LFS tracked).
