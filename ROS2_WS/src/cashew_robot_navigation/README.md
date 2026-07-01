@@ -1,7 +1,7 @@
 # cashew_robot_navigation
 
 SLAM (slam_toolbox) and Nav2 bringup for the cashew robot's first-sim
-Husky-style skid-steer base, on the placeholder flat-ground world.
+Husky-style skid-steer base, on the placeholder tree-grid world.
 
 No AMCL/map_server here -- this is SLAM-based navigation: `slam.launch.py`
 supplies `/map` and the `map -> odom` TF directly, `navigation.launch.py`
@@ -17,42 +17,48 @@ bt_navigator, waypoint follower, velocity_smoother) against that live map.
 
 ## Status (2026-07-01)
 
-**Working:** slam_toolbox builds a real occupancy grid from `/scan` while driving (the world has a 3x3 grid of tree-trunk obstacles for it to anchor to); the trimmed Nav2 stack activates cleanly; the `FollowPath` controller is `RegulatedPurePursuitController` (swapped from MPPI, which oscillated near obstacles instead of converging); `NavigateToPose` goals produce real, fast rotation and substantial forward translation toward the target.
+**A full clean `NavigateToPose` trial has succeeded with zero recoveries.** Getting there took two rounds of real fixes (full details in the vault's `SLAM and Navigation.md`):
 
-**Two real bugs found and fixed along the way** (full details in the vault's `SLAM and Navigation.md`):
-1. `SimpleProgressChecker` falsely triggered "Failed to make progress" during RPP's legitimate rotate-to-heading phase (zero translation while turning) -- fixed by switching to `nav2_controller::PoseProgressChecker`, which also counts rotation as progress.
-2. `max_angular_accel: 2.0` combined with `bt_navigator` resetting RPP's internal accel-ramp on every path recompute (~1Hz) meant every angular command was capped at exactly `2.0 * (1/20Hz) = 0.1 rad/s`, regardless of the configured `rotate_to_heading_angular_vel: 1.0` -- fixed by raising `max_angular_accel` to 20.0 so a single control cycle reaches target speed outright.
+**Round 1 -- controller swap:** MPPI (Nav2's default) oscillated near obstacles instead of converging. Swapped `FollowPath` to `RegulatedPurePursuitController` and fixed two bugs surfaced by the swap: `SimpleProgressChecker` falsely triggered during RPP's legitimate rotate-to-heading phase (switched to `PoseProgressChecker`), and `max_angular_accel: 2.0` capped every turn at 0.1 rad/s regardless of config due to `bt_navigator`'s ~1Hz path-recompute resetting RPP's internal accel ramp (raised to 20.0).
 
-**Not yet fully reliable:** goal *completion*. Hit a case where `NavfnPlanner` failed to compute a path at all mid-navigation ("Failed to create a plan with tolerance of..."), which looks like costmap/TF staleness (possibly specific to this resource-constrained sandbox) rather than a repeat of either fixed bug. See the vault note's Open Questions for the follow-up plan.
+**Round 2 -- reliability hardening:** four more real fixes:
+1. Gazebo's GUI dropped `real_time_factor` to ~0.33, breaking every Nav2 timing assumption -- made headless (`headless:=true`, now the default in `cashew_robot_gazebo`) the norm; `real_time_factor` is now ~1.04.
+2. `NavfnPlanner` hit a reproducible internal bug ("Failed to create a plan from potential... This shouldn't happen.") -- swapped the global planner to `nav2_smac_planner::SmacPlanner2D`.
+3. `inflation_radius: 0.55` was disproportionate to the robot/obstacle scale, blocking tight maneuvers -- reduced to `0.35`.
+4. `transform_tolerance: 0.1` was too tight, causing TF extrapolation errors -- raised to `0.3`.
+
+**Known remaining issue, root-caused but not yet fixed:** a second trial (more driving/turning accumulated first) failed with a phantom near-robot obstacle in the local costmap despite being nowhere near a real tree. This looks like `slam_toolbox` scan-matching perceptual aliasing from the world's perfectly regular 3x3 tree grid, not a Nav2 bug -- an irregular obstacle layout is the natural next fix (see the Research Roadmap's "real orchard world" item).
 
 ## Run
 
 ```bash
-# terminal 1: sim (from cashew_robot_gazebo)
+# terminal 1: sim (from cashew_robot_gazebo) -- headless by default
 ros2 launch cashew_robot_gazebo gazebo.launch.py
+# add headless:=false to watch it in the gz-sim GUI (much slower real_time_factor)
 
 # terminal 2: SLAM mapping
 ros2 launch cashew_robot_navigation slam.launch.py
 
 # terminal 3: Nav2
 ros2 launch cashew_robot_navigation navigation.launch.py
-
-# terminal 4: RViz (nav2_bringup's default view works fine)
-rviz2 -d $(ros2 pkg prefix nav2_bringup)/share/nav2_bringup/rviz/nav2_default_view.rviz
 ```
 
 Drive the robot around first (teleop, see `cashew_robot_gazebo`) to build up
 the map before sending Nav2 goals -- a goal or robot pose outside the
-current `/map` bounds will abort immediately.
+current `/map` bounds will abort immediately. Prefer goals close to already-
+explored, obstacle-clear space for a first test.
 
 ## Sanity checks
 
 ```bash
-ros2 topic hz /map                                   # use hz, not --once -- transient-local QoS is flaky with --once
+gz topic -e -t /stats -n 1 | grep real_time_factor       # should be ~1.0 in headless mode; if much lower, something's eating CPU
+ros2 topic hz /map                                        # use hz, not --once -- transient-local QoS is flaky with --once
 ros2 control list_controllers
-ros2 run tf2_ros tf2_echo map odom                    # slam_toolbox's correction transform
-ros2 topic type /cmd_vel_smoothed                     # should be Twist (pre-stamper)
-ros2 topic type /diff_drive_controller/cmd_vel        # should be TwistStamped
+ros2 topic hz /diff_drive_controller/odom                 # confirm odom is actually publishing, not just "active"
+ros2 run tf2_ros tf2_echo map odom                        # slam_toolbox's correction transform
+ros2 topic type /cmd_vel_smoothed                         # should be Twist (pre-stamper)
+ros2 topic type /diff_drive_controller/cmd_vel            # should be TwistStamped
+ros2 topic echo /local_costmap/costmap --once --full-length  # check for phantom lethal (100) / near-lethal (99) cells
 ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \
   "{pose: {header: {frame_id: map}, pose: {position: {x: 0.0, y: 0.0, z: 0.0}, orientation: {w: 1.0}}}}" --feedback
 ```

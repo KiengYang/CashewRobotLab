@@ -120,12 +120,12 @@ Enable supervised autonomous navigation through orchard rows and around obstacle
 
 ### Navigation questions
 - Is full SLAM needed, or is row-following plus local obstacle avoidance sufficient?
-- How reliable is LiDAR or visual SLAM under orchard shadows, vegetation, and repeated tree structures?
+- ~~How reliable is LiDAR or visual SLAM under orchard shadows, vegetation, and repeated tree structures?~~ First real evidence 2026-07-01: `slam_toolbox` on a *perfectly regular* 3x3 tree grid produced a phantom near-robot obstacle after extended driving, likely perceptual aliasing from the repeating geometry — a real orchard's irregular tree placement should behave differently, worth re-testing once the world has non-grid obstacles.
 - How should the operator supervise, override, and recover the robot?
 - What navigation behavior is needed for scanning, approaching, collecting, and returning?
 
 ### Outputs
-- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2 with `RegulatedPurePursuitController`), see [[SLAM and Navigation]] for the full history: MPPI oscillated near obstacles, swapped to RPP, found/fixed a progress-checker bug and an acceleration-ramp-reset bug; goal *completion* still not fully reliable (planner failures mid-navigation, likely sandbox resource contention)
+- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2 with `RegulatedPurePursuitController` + `SmacPlanner2D`), see [[SLAM and Navigation]] for the full two-round history (controller swap, then reliability hardening: headless sim, planner swap, inflation/transform_tolerance tuning). A full clean `NavigateToPose` trial succeeded with zero recoveries.
 - [ ] SLAM method comparison — only slam_toolbox tried so far
 - [ ] Orchard route planning strategy
 - [ ] Human override and safety behavior

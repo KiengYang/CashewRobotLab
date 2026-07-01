@@ -15,8 +15,9 @@ import os
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, SetEnvironmentVariable, TimerAction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable, TimerAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -26,6 +27,8 @@ def generate_launch_description():
     # networking; pinning it to loopback fixes "Requesting list of world
     # names" hanging forever with no gz topics visible.
     set_gz_ip = SetEnvironmentVariable("GZ_IP", "127.0.0.1")
+
+    headless = LaunchConfiguration("headless")
 
     bringup_share = get_package_share_directory("cashew_robot_bringup")
     gazebo_share = get_package_share_directory("cashew_robot_gazebo")
@@ -41,11 +44,21 @@ def generate_launch_description():
         launch_arguments={"use_sim_time": "true"}.items(),
     )
 
+    # The gz-sim GUI (ogre2 rendering) is a major CPU cost on this sandboxed
+    # dev machine -- measured real_time_factor was only ~0.33 with the GUI
+    # running, which cascades into every Nav2 timing check (controller/planner
+    # rate misses, stale costmaps, false "collision ahead" detections from
+    # delayed TF). Headless (-s, server only) is the default; pass
+    # headless:=false to get the GUI back for visual debugging.
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(ros_gz_sim_share, "launch", "gz_sim.launch.py")
         ),
-        launch_arguments={"gz_args": f"-r {world_path}"}.items(),
+        launch_arguments={
+            "gz_args": PythonExpression(
+                [f"'-s -r {world_path}' if '", headless, f"' == 'true' else '-r {world_path}'"]
+            ),
+        }.items(),
     )
 
     spawn_robot = Node(
@@ -89,6 +102,11 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            "headless",
+            default_value="true",
+            description="Run gz-sim without the GUI (much lower CPU cost / higher real_time_factor)",
+        ),
         set_gz_ip,
         rsp,
         gz_sim,
