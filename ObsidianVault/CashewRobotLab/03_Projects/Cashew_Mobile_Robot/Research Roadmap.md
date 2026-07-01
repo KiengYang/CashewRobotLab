@@ -125,11 +125,11 @@ Enable supervised autonomous navigation through orchard rows and around obstacle
 - What navigation behavior is needed for scanning, approaching, collecting, and returning?
 
 ### Outputs
-- [ ] SLAM method comparison
-- [ ] Navigation stack configuration notes
+- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2), see [[SLAM and Navigation]] "First-Sim SLAM + Nav2 Build" for what's verified vs. still blocked
+- [ ] SLAM method comparison — only slam_toolbox tried so far, on a flat placeholder world
 - [ ] Orchard route planning strategy
 - [ ] Human override and safety behavior
-- [ ] Failure recovery list
+- [ ] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) are wired up but untested meaningfully (need real obstacles first)
 
 ### Evidence needed
 - TODO: Add sources on outdoor SLAM for agricultural environments.
