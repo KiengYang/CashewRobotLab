@@ -125,11 +125,11 @@ Enable supervised autonomous navigation through orchard rows and around obstacle
 - What navigation behavior is needed for scanning, approaching, collecting, and returning?
 
 ### Outputs
-- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2), see [[SLAM and Navigation]] for what's verified vs. still open (mapping works well now with obstacles in the world; goal *completion* needs controller tuning)
+- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2 with `RegulatedPurePursuitController`), see [[SLAM and Navigation]] for the full history: MPPI oscillated near obstacles, swapped to RPP, found/fixed a progress-checker bug and an acceleration-ramp-reset bug; goal *completion* still not fully reliable (planner failures mid-navigation, likely sandbox resource contention)
 - [ ] SLAM method comparison — only slam_toolbox tried so far
 - [ ] Orchard route planning strategy
 - [ ] Human override and safety behavior
-- [x] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) are wired up and do trigger, but the controller oscillates near obstacles instead of recovering into forward progress; see [[SLAM and Navigation]] MPPI tuning TODO
+- [x] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) are wired up and trigger correctly now that the progress-checker bug is fixed
 
 ### Evidence needed
 - TODO: Add sources on outdoor SLAM for agricultural environments.

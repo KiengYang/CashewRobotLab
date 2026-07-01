@@ -17,9 +17,13 @@ bt_navigator, waypoint follower, velocity_smoother) against that live map.
 
 ## Status (2026-07-01)
 
-**Working:** slam_toolbox builds a real occupancy grid from `/scan` while driving (the world now has a 3x3 grid of tree-trunk obstacles for it to anchor to); the trimmed Nav2 stack activates cleanly; `NavigateToPose` goals move the robot substantially toward the target (cmd_vel reaches the wheels, real path planning happens).
+**Working:** slam_toolbox builds a real occupancy grid from `/scan` while driving (the world has a 3x3 grid of tree-trunk obstacles for it to anchor to); the trimmed Nav2 stack activates cleanly; the `FollowPath` controller is `RegulatedPurePursuitController` (swapped from MPPI, which oscillated near obstacles instead of converging); `NavigateToPose` goals produce real, fast rotation and substantial forward translation toward the target.
 
-**Not yet reliable:** full goal *completion*. The MPPI controller (default Nav2 tutorial tuning, `config/nav2_params.yaml`) triggers recovery behaviors repeatedly and oscillates near obstacles instead of converging -- `distance_remaining` goes up and down rather than steadily shrinking. This is a controller-tuning problem, separate from (and downstream of) the earlier "empty world -> no map -> can't even start" blocker, which the obstacle world fixed. See the vault's `SLAM and Navigation.md` for the full writeup, other gotchas (lifecycle nodes, hardcoded route_server/collision_monitor, the `cmd_vel_smoothed` topic name, `ros2 topic echo --full-length`), and a candidate next step (try `nav2_regulated_pure_pursuit_controller` instead of MPPI).
+**Two real bugs found and fixed along the way** (full details in the vault's `SLAM and Navigation.md`):
+1. `SimpleProgressChecker` falsely triggered "Failed to make progress" during RPP's legitimate rotate-to-heading phase (zero translation while turning) -- fixed by switching to `nav2_controller::PoseProgressChecker`, which also counts rotation as progress.
+2. `max_angular_accel: 2.0` combined with `bt_navigator` resetting RPP's internal accel-ramp on every path recompute (~1Hz) meant every angular command was capped at exactly `2.0 * (1/20Hz) = 0.1 rad/s`, regardless of the configured `rotate_to_heading_angular_vel: 1.0` -- fixed by raising `max_angular_accel` to 20.0 so a single control cycle reaches target speed outright.
+
+**Not yet fully reliable:** goal *completion*. Hit a case where `NavfnPlanner` failed to compute a path at all mid-navigation ("Failed to create a plan with tolerance of..."), which looks like costmap/TF staleness (possibly specific to this resource-constrained sandbox) rather than a repeat of either fixed bug. See the vault note's Open Questions for the follow-up plan.
 
 ## Run
 
