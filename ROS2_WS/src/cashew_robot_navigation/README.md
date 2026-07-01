@@ -17,9 +17,9 @@ bt_navigator, waypoint follower, velocity_smoother) against that live map.
 
 ## Status (2026-07-01)
 
-**Working:** slam_toolbox builds a real occupancy grid from `/scan` while driving; the trimmed Nav2 stack activates cleanly; `NavigateToPose` goals actually move the robot (cmd_vel reaches the wheels).
+**Working:** slam_toolbox builds a real occupancy grid from `/scan` while driving (the world now has a 3x3 grid of tree-trunk obstacles for it to anchor to); the trimmed Nav2 stack activates cleanly; `NavigateToPose` goals move the robot substantially toward the target (cmd_vel reaches the wheels, real path planning happens).
 
-**Not yet reliable:** full autonomous goal completion. The placeholder world is completely empty, so slam_toolbox's map stays a paper-thin corridor tracing the robot's exact path, and the global costmap's bounds barely exceed the robot's footprint -- any small move takes the robot outside the mapped area and the planner aborts ("Start Coordinates ... was outside bounds"). This should resolve once a non-empty world exists. See the vault's `SLAM and Navigation.md` for the full writeup and other gotchas (lifecycle nodes, hardcoded route_server/collision_monitor, the `cmd_vel_smoothed` topic name).
+**Not yet reliable:** full goal *completion*. The MPPI controller (default Nav2 tutorial tuning, `config/nav2_params.yaml`) triggers recovery behaviors repeatedly and oscillates near obstacles instead of converging -- `distance_remaining` goes up and down rather than steadily shrinking. This is a controller-tuning problem, separate from (and downstream of) the earlier "empty world -> no map -> can't even start" blocker, which the obstacle world fixed. See the vault's `SLAM and Navigation.md` for the full writeup, other gotchas (lifecycle nodes, hardcoded route_server/collision_monitor, the `cmd_vel_smoothed` topic name, `ros2 topic echo --full-length`), and a candidate next step (try `nav2_regulated_pure_pursuit_controller` instead of MPPI).
 
 ## Run
 

@@ -96,13 +96,13 @@ Create a simulation workflow that tests the robot before hardware deployment.
 
 ### Simulation questions
 - ~~Which ROS 2 distribution and Gazebo version will be used?~~ Decided 2026-07-01: Jazzy + Gazebo Harmonic — see [[ROS2 Simulation]].
-- What simulated orchard world is needed: soil, trees, leaves, fallen cashews, slope, obstacles, and lighting? (still open — current world is a flat-ground placeholder)
+- What simulated orchard world is needed: soil, trees, leaves, fallen cashews, slope, obstacles, and lighting? (still open — current world is flat ground + a 3x3 grid of simplified tree-trunk cylinders, added 2026-07-01 to unblock SLAM/Nav2 testing; still no soil texture, real tree/canopy models, slope, or fallen-cashew objects)
 - What sensor stack is realistic: RGB camera, depth camera, LiDAR, IMU, wheel odometry, GPS, or RTK-GPS? (front + down camera, 2D LiDAR, IMU modeled in the first-sim URDF; GPS/RTK not yet added)
 - How will collection and separation be represented in simulation? (not started)
 
 ### Outputs
 - [x] ROS 2 workspace structure — `ROS2_WS/src/{cashew_robot_description,cashew_robot_bringup,cashew_robot_gazebo}`
-- [ ] Gazebo orchard world — placeholder flat-ground world only so far
+- [ ] Gazebo orchard world — flat ground + placeholder tree-trunk obstacles only so far, not the real orchard world
 - [x] Robot spawn and teleoperation — Husky-style skid-steer, `diff_drive_controller`, keyboard teleop via `twist_stamper` (see [[Locomotion System]] decision)
 - [x] Sensor plugins — front/down camera, 2D LiDAR, IMU bridged to ROS2 via `ros_gz_bridge`
 - [ ] Navigation test launch files — not started (Phase 5)
@@ -125,11 +125,11 @@ Enable supervised autonomous navigation through orchard rows and around obstacle
 - What navigation behavior is needed for scanning, approaching, collecting, and returning?
 
 ### Outputs
-- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2), see [[SLAM and Navigation]] "First-Sim SLAM + Nav2 Build" for what's verified vs. still blocked
-- [ ] SLAM method comparison — only slam_toolbox tried so far, on a flat placeholder world
+- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2), see [[SLAM and Navigation]] for what's verified vs. still open (mapping works well now with obstacles in the world; goal *completion* needs controller tuning)
+- [ ] SLAM method comparison — only slam_toolbox tried so far
 - [ ] Orchard route planning strategy
 - [ ] Human override and safety behavior
-- [ ] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) are wired up but untested meaningfully (need real obstacles first)
+- [x] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) are wired up and do trigger, but the controller oscillates near obstacles instead of recovering into forward progress; see [[SLAM and Navigation]] MPPI tuning TODO
 
 ### Evidence needed
 - TODO: Add sources on outdoor SLAM for agricultural environments.
