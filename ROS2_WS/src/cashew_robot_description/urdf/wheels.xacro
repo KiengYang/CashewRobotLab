@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    Husky-style skid-steer base: 4 regular cylindrical wheels, all driven,
+    no steering joints. Wheel axis is along Y (rotated 90deg about X from the
+    cylinder's native Z axis) so the wheel rolls forward along X.
+
+    This replaces the original Phase 2 mecanum wheel plan for the first
+    simulation build; see note at the top of properties.xacro.
+  -->
+
+  <xacro:macro name="wheel" params="prefix reflect_x reflect_y">
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${reflect_x * half_wheelbase} ${reflect_y * half_track_width} ${wheel_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.1" friction="0.1"/>
+    </joint>
+
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_mass}"/>
+        <inertia
+          ixx="${(1/12) * wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"
+          ixy="0.0" ixz="0.0"
+          iyy="${(1/2) * wheel_mass * wheel_radius*wheel_radius}"
+          iyz="0.0"
+          izz="${(1/12) * wheel_mass * (3*wheel_radius*wheel_radius + wheel_width*wheel_width)}"/>
+      </inertial>
+    </link>
+
+    <gazebo reference="${prefix}_wheel_link">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel prefix="front_left"  reflect_x="1"  reflect_y="1"/>
+  <xacro:wheel prefix="front_right" reflect_x="1"  reflect_y="-1"/>
+  <xacro:wheel prefix="rear_left"   reflect_x="-1" reflect_y="1"/>
+  <xacro:wheel prefix="rear_right"  reflect_x="-1" reflect_y="-1"/>
+
+</robot>

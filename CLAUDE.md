@@ -108,6 +108,8 @@ Follow the vault's own `AGENTS.md` (frontmatter schemas, citation rules, note na
 ## Known Environment State
 
 - Docker and Docker Compose plugin are installed; user is already in the `docker` group.
-- ROS2 and Gazebo are **not yet installed** as of this writing — install a supported distro (Jazzy on Ubuntu 24.04) deliberately, matching the workspace's target ROS2 version, rather than defaulting to whatever's newest.
+- ROS2 Jazzy + Gazebo Harmonic (gz-sim) are installed. `ROS2_WS/` has a working first-sim build (Husky-style skid-steer) — see `ObsidianVault/CashewRobotLab/02_Permanent_Notes/ROS2 Simulation.md` for the full decision log and known gotchas (GZ_IP, ABI-mismatch-after-partial-apt-upgrade, `timeout -k`, spawner-vs-auto-load).
+- Keep all `ros-jazzy-*` packages on the same apt snapshot — installing new ROS2 packages without also running a full `apt upgrade` can reintroduce an ABI mismatch (symbol lookup errors) between the base desktop install and newly-added packages.
+- This network blocks apt's default User-Agent (`Debian APT-HTTP/1.3`) with 403s on some mirrors while identical requests with a browser UA succeed; `/etc/apt/apt.conf.d/99custom-user-agent` overrides it to a browser-like string. If apt update starts failing with 403s again, check that file is still in place.
 - Obsidian is installed via snap. Community plugins already configured in the vault: Dataview, Excalidraw, ExcaliBrain.
 - CAD source lives at `CAD/source/robot-cashew.step` (Git LFS tracked).

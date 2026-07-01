@@ -95,18 +95,18 @@ Build a mathematical model that supports motion control, stability analysis, and
 Create a simulation workflow that tests the robot before hardware deployment.
 
 ### Simulation questions
-- Which ROS 2 distribution and Gazebo version will be used?
-- What simulated orchard world is needed: soil, trees, leaves, fallen cashews, slope, obstacles, and lighting?
-- What sensor stack is realistic: RGB camera, depth camera, LiDAR, IMU, wheel odometry, GPS, or RTK-GPS?
-- How will collection and separation be represented in simulation?
+- ~~Which ROS 2 distribution and Gazebo version will be used?~~ Decided 2026-07-01: Jazzy + Gazebo Harmonic — see [[ROS2 Simulation]].
+- What simulated orchard world is needed: soil, trees, leaves, fallen cashews, slope, obstacles, and lighting? (still open — current world is a flat-ground placeholder)
+- What sensor stack is realistic: RGB camera, depth camera, LiDAR, IMU, wheel odometry, GPS, or RTK-GPS? (front + down camera, 2D LiDAR, IMU modeled in the first-sim URDF; GPS/RTK not yet added)
+- How will collection and separation be represented in simulation? (not started)
 
 ### Outputs
-- [ ] ROS 2 workspace structure
-- [ ] Gazebo orchard world
-- [ ] Robot spawn and teleoperation
-- [ ] Sensor plugins
-- [ ] Navigation test launch files
-- [ ] Data logging plan
+- [x] ROS 2 workspace structure — `ROS2_WS/src/{cashew_robot_description,cashew_robot_bringup,cashew_robot_gazebo}`
+- [ ] Gazebo orchard world — placeholder flat-ground world only so far
+- [x] Robot spawn and teleoperation — Husky-style skid-steer, `diff_drive_controller`, keyboard teleop via `twist_stamper` (see [[Locomotion System]] decision)
+- [x] Sensor plugins — front/down camera, 2D LiDAR, IMU bridged to ROS2 via `ros_gz_bridge`
+- [ ] Navigation test launch files — not started (Phase 5)
+- [ ] Data logging plan — not started
 
 ### Evidence needed
 - TODO: Add official ROS 2 and Gazebo documentation links.

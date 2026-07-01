@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="chassis_grey">
+    <color rgba="0.35 0.35 0.35 1.0"/>
+  </material>
+
+  <material name="wheel_black">
+    <color rgba="0.05 0.05 0.05 1.0"/>
+  </material>
+
+  <material name="sensor_dark">
+    <color rgba="0.1 0.1 0.1 1.0"/>
+  </material>
+
+  <material name="mast_grey">
+    <color rgba="0.6 0.6 0.6 1.0"/>
+  </material>
+
+  <material name="collector_orange">
+    <color rgba="0.9 0.45 0.05 0.6"/>
+  </material>
+
+</robot>

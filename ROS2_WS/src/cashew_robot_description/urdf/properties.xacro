@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!--
+  Dimension values below are PROVISIONAL placeholders taken as midpoints of the
+  ranges reviewed in the vault (Robot Dimension Plan, Phase 2 Overview,
+  Mecanum Wheel Placement). None of these are final CAD values yet; update
+  this file once Phase 2 dimensions are locked in and re-derive from
+  CAD/source/robot-cashew.step.
+
+  Vault source: ObsidianVault/CashewRobotLab/03_Projects/Cashew_Mobile_Robot/
+  Phase_2_3D_CAD_and_URDF/Robot Dimension Plan.md
+
+  NOTE: first simulation build uses a Husky-style 4-wheel skid-steer base
+  (regular wheels + diff_drive_controller) instead of mecanum, per explicit
+  request; this doubles as a first-class comparison point for the open
+  "mecanum vs skid-steer for orchard phase" question in Locomotion System.md.
+  Wheel/chassis dimensions below are reused as-is; only wheels.xacro and the
+  controller differ from the original mecanum plan.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Chassis envelope: length 500-600mm, width 400-500mm reviewed range -->
+  <xacro:property name="chassis_length" value="0.55"/>
+  <xacro:property name="chassis_width" value="0.45"/>
+  <xacro:property name="chassis_height" value="0.15"/>
+  <xacro:property name="chassis_mass" value="15.0"/>
+
+  <!-- Ground clearance / base_link height above ground: TODO in vault, provisional -->
+  <xacro:property name="ground_clearance" value="0.03"/>
+
+  <!-- Wheelbase 350-450mm, track width 300-400mm reviewed range -->
+  <xacro:property name="wheelbase" value="0.40"/>
+  <xacro:property name="track_width" value="0.35"/>
+
+  <!-- 100mm mecanum wheels (Locomotion System / Mecanum Wheel Placement) -->
+  <xacro:property name="wheel_radius" value="0.05"/>
+  <xacro:property name="wheel_width" value="0.05"/>
+  <xacro:property name="wheel_mass" value="1.0"/>
+
+  <!-- Sensor mast: TODO exact height, placeholder for LiDAR mount clearance -->
+  <xacro:property name="mast_height" value="0.15"/>
+  <xacro:property name="mast_radius" value="0.015"/>
+
+  <!-- Sensor placeholder masses (visual/inertial only, not yet selected) -->
+  <xacro:property name="sensor_mass" value="0.15"/>
+
+  <!-- Collector mount reservation (Robot Architecture: "reserve mechanical
+       volume ... for future collection hardware") -->
+  <xacro:property name="collector_mount_length" value="0.15"/>
+  <xacro:property name="collector_mount_width" value="0.30"/>
+  <xacro:property name="collector_mount_height" value="0.05"/>
+
+  <!-- Derived -->
+  <xacro:property name="half_wheelbase" value="${wheelbase / 2}"/>
+  <xacro:property name="half_track_width" value="${track_width / 2}"/>
+  <xacro:property name="wheel_z" value="${wheel_radius}"/>
+
+</robot>

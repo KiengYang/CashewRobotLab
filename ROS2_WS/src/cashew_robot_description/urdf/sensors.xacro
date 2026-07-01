@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    Sensor frames per Sensor Mounting and TF Frames.md. All exact offsets are
+    TODO in the vault pending sensor model selection; positions below are
+    provisional placeholders, all fixed joints off base_link as specified.
+  -->
+
+  <!-- Front RGB/RGB-D camera -->
+  <joint name="camera_front_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_front_link"/>
+    <origin xyz="${chassis_length/2 - 0.02} 0 ${ground_clearance + chassis_height - 0.03}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_front_link">
+    <visual>
+      <geometry><box size="0.02 0.06 0.02"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.02 0.06 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${sensor_mass}"/>
+      <inertia ixx="0.00005" ixy="0.0" ixz="0.0" iyy="0.00005" iyz="0.0" izz="0.00005"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_front_optical_joint" type="fixed">
+    <parent link="camera_front_link"/>
+    <child link="camera_front_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <link name="camera_front_optical_frame"/>
+
+  <gazebo reference="camera_front_link">
+    <sensor type="camera" name="camera_front">
+      <camera>
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image><width>640</width><height>480</height></image>
+        <clip><near>0.05</near><far>15</far></clip>
+      </camera>
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <topic>camera_front/image_raw</topic>
+      <gz_frame_id>camera_front_optical_frame</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- Downward camera for ground-level fallen-nut detection -->
+  <joint name="camera_down_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_down_link"/>
+    <origin xyz="${chassis_length/2 - 0.08} 0 ${ground_clearance + 0.01}" rpy="0 ${pi/2} 0"/>
+  </joint>
+
+  <link name="camera_down_link">
+    <visual>
+      <geometry><box size="0.02 0.05 0.02"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.02 0.05 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${sensor_mass}"/>
+      <inertia ixx="0.00005" ixy="0.0" ixz="0.0" iyy="0.00005" iyz="0.0" izz="0.00005"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_down_optical_joint" type="fixed">
+    <parent link="camera_down_link"/>
+    <child link="camera_down_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+  </joint>
+  <link name="camera_down_optical_frame"/>
+
+  <gazebo reference="camera_down_link">
+    <sensor type="camera" name="camera_down">
+      <camera>
+        <horizontal_fov>1.3962634</horizontal_fov>
+        <image><width>640</width><height>480</height></image>
+        <clip><near>0.02</near><far>2</far></clip>
+      </camera>
+      <always_on>true</always_on>
+      <update_rate>15</update_rate>
+      <visualize>false</visualize>
+      <topic>camera_down/image_raw</topic>
+      <gz_frame_id>camera_down_optical_frame</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- 2D LiDAR, mounted on mast top -->
+  <joint name="lidar_joint" type="fixed">
+    <parent link="mast_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 ${mast_height/2 + 0.02}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.03" length="0.04"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.03" length="0.04"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${sensor_mass}"/>
+      <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="lidar_link">
+    <sensor type="gpu_lidar" name="lidar">
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <visualize>false</visualize>
+      <topic>scan</topic>
+      <gz_frame_id>lidar_link</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- IMU near center of mass -->
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 ${ground_clearance + chassis_height/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="imu_link">
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <gazebo reference="imu_link">
+    <sensor type="imu" name="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <topic>imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- E-stop mount, top rear, accessible -->
+  <joint name="estop_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="estop_link"/>
+    <origin xyz="${-chassis_length/2 + 0.03} 0 ${ground_clearance + chassis_height + 0.01}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="estop_link">
+    <visual>
+      <geometry><cylinder radius="0.015" length="0.03"/></geometry>
+      <material name="sensor_dark"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.015" length="0.03"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+</robot>

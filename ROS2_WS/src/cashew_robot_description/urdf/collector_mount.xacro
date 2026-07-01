@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!--
+    Reserved mechanical volume for the future collection mechanism, per
+    Robot Architecture.md: "the base must reserve mechanical volume and
+    electrical power for future collection hardware". Visual-only, no
+    collision; not a real part yet, just a placeholder envelope so
+    packaging/clearance can be checked in RViz/Gazebo.
+  -->
+
+  <joint name="collector_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="collector_mount_link"/>
+    <origin xyz="${chassis_length/2 + collector_mount_length/2} 0 ${ground_clearance + collector_mount_height/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="collector_mount_link">
+    <visual>
+      <geometry>
+        <box size="${collector_mount_length} ${collector_mount_width} ${collector_mount_height}"/>
+      </geometry>
+      <material name="collector_orange"/>
+    </visual>
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.000001" ixy="0.0" ixz="0.0" iyy="0.000001" iyz="0.0" izz="0.000001"/>
+    </inertial>
+  </link>
+
+</robot>

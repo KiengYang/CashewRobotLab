@@ -44,12 +44,18 @@ Define the Phase 1 locomotion system for a stable mecanum mobile base.
 - Belt ratio based on motor speed/torque and desired wheel speed.
 - Contact pressure on smooth floor and later soil.
 
+## Decision: First-Sim Locomotion — 2026-07-01
+**Decision:** Build the first ROS2/Gazebo simulation ([[ROS2 Simulation]]) with a Husky-style 4-wheel skid-steer base (regular wheels, `diff_drive_controller`) instead of the mecanum plan above.
+**Rationale:** The actual 3D CAD in hand (`CAD/source/robot-cashew.step`) is a skid-steer/Husky-wheel design, not mecanum; sidesteps the still-open "how to simulate mecanum rollers in Gazebo" question below; `diff_drive_controller` is well-supported and is literally what Clearpath's real Husky uses.
+**Alternatives considered:** Mecanum via `mecanum_drive_controller` (also installed, available later) — deferred since it doesn't match the current CAD.
+**Consequences:** Partially answers the "compare mecanum with skid-steer... for orchard phase" TODO below with a working baseline; the mecanum URDF/controller path is not deleted, just unused for now. `properties.xacro` in `cashew_robot_description` reuses this note's chassis/wheel dimension assumptions.
+
 ## TODOs for Missing Data
 - TODO: Verify mecanum wheel diameter, width, roller material, and load rating.
 - TODO: Select target maximum speed.
 - TODO: Measure expected floor coefficient of friction.
 - TODO: Define acceptable slip during strafing.
-- TODO: Compare mecanum with skid-steer or differential drive for orchard phase.
+- TODO: Compare mecanum with skid-steer or differential drive for orchard phase (first-sim skid-steer baseline built; outdoor/orchard-terrain comparison still open).
 
 ## Phase 1 Output / Deliverables
 - [ ] Locomotion concept diagram.

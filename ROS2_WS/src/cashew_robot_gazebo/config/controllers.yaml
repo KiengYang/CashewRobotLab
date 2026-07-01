@@ -1,0 +1,37 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    # ros2_controllers 4.40.1 (Jazzy): left/right_wheel_names each take a list,
+    # one entry per wheel on that side (verified against `ros2 param list`;
+    # there is no separate wheels_per_side parameter in this version).
+    left_wheel_names: ["front_left_wheel_joint", "rear_left_wheel_joint"]
+    right_wheel_names: ["front_right_wheel_joint", "rear_right_wheel_joint"]
+
+    # Matches properties.xacro: wheel_radius, track_width
+    wheel_separation: 0.35
+    wheel_radius: 0.05
+
+    base_frame_id: base_link
+    odom_frame_id: odom
+    enable_odom_tf: true
+    publish_rate: 50.0
+
+    # cmd_vel topic type is TwistStamped in this version (no Twist/unstamped
+    # toggle); teleop.launch.py bridges plain Twist via twist_stamper.
+    open_loop: false
+    cmd_vel_timeout: 0.5
+
+    linear.x.max_velocity: 1.0
+    linear.x.min_velocity: -1.0
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
