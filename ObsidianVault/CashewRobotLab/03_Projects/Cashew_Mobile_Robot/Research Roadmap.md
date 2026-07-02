@@ -120,16 +120,16 @@ Enable supervised autonomous navigation through orchard rows and around obstacle
 
 ### Navigation questions
 - Is full SLAM needed, or is row-following plus local obstacle avoidance sufficient?
-- ~~How reliable is LiDAR or visual SLAM under orchard shadows, vegetation, and repeated tree structures?~~ First real evidence 2026-07-01: `slam_toolbox` on a *perfectly regular* 3x3 tree grid produced a phantom near-robot obstacle after extended driving, likely perceptual aliasing from the repeating geometry — a real orchard's irregular tree placement should behave differently, worth re-testing once the world has non-grid obstacles.
+- ~~How reliable is LiDAR or visual SLAM under orchard shadows, vegetation, and repeated tree structures?~~ First real evidence 2026-07-01: `slam_toolbox` on a *perfectly regular* 3x3 tree grid produced a phantom near-robot obstacle after extended driving, likely perceptual aliasing from the repeating geometry. Switched to an irregular tree layout 2026-07-02 and the specific signature didn't recur.
 - How should the operator supervise, override, and recover the robot?
 - What navigation behavior is needed for scanning, approaching, collecting, and returning?
 
 ### Outputs
-- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2 with `RegulatedPurePursuitController` + `SmacPlanner2D`), see [[SLAM and Navigation]] for the full two-round history (controller swap, then reliability hardening: headless sim, planner swap, inflation/transform_tolerance tuning). A full clean `NavigateToPose` trial succeeded with zero recoveries.
+- [x] Navigation stack configuration notes — `ROS2_WS/src/cashew_robot_navigation` (slam_toolbox + trimmed Nav2 with `RegulatedPurePursuitController` + `SmacPlanner2D`), see [[SLAM and Navigation]] for the full three-round history (controller swap, reliability hardening, multi-trial batch testing). Quantified baseline: 3/6 (50%) success rate on obstacle-clear goals via the new `multi_goal_test.py` harness, no more cascading-to-zero failures.
 - [ ] SLAM method comparison — only slam_toolbox tried so far
 - [ ] Orchard route planning strategy
 - [ ] Human override and safety behavior
-- [x] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) are wired up and trigger correctly now that the progress-checker bug is fixed
+- [~] Failure recovery list — Nav2's built-in recoveries (spin/backup/wait) trigger correctly now, but found a real bug: they can drive the robot into near-permanent wedging against a real obstacle rather than away from it. Not yet fixed — see [[SLAM and Navigation]] "Multi-Trial Test Harness" section.
 
 ### Evidence needed
 - TODO: Add sources on outdoor SLAM for agricultural environments.

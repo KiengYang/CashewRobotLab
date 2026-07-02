@@ -10,4 +10,9 @@ install(DIRECTORY
   DESTINATION share/${PROJECT_NAME}
 )
 
+install(PROGRAMS
+  scripts/multi_goal_test.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()
