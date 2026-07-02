@@ -4,12 +4,20 @@
   The real "Gazebo orchard world" (soil, trees, leaves, fallen cashews,
   slope) is a Phase 4 roadmap deliverable that hasn't been built yet.
 
-  A 3x3 grid of simplified tree-trunk cylinders (3m spacing) was added
-  2026-07-01 so SLAM/Nav2 have real obstacle features to map and plan
-  around -- the original fully-empty version left slam_toolbox's map a
-  paper-thin corridor tracing the robot's exact path, which made every
-  small move exit the costmap bounds. Still not the real orchard world
-  (no soil texture, leaves, slope, or actual tree/canopy models).
+  History:
+  - 2026-07-01: added a 3x3 grid of tree-trunk cylinders (3m spacing) so
+    SLAM/Nav2 had real obstacle features to map and plan around -- the
+    original fully-empty version left slam_toolbox's map a paper-thin
+    corridor tracing the robot's exact path.
+  - 2026-07-02: replaced that perfect grid with 13 irregularly placed,
+    varied-size tree trunks (positions/radii/heights jittered, min 1.6m
+    separation). The regular grid was suspected of causing slam_toolbox
+    perceptual aliasing (a phantom lethal obstacle appeared right next to
+    the robot after extended driving, despite no real tree being nearby)
+    -- classic failure mode for scan-matching SLAM in repetitive
+    environments. This is also just a more orchard-realistic layout
+    regardless of that hypothesis. Still not the real orchard world (no
+    soil texture, leaves, slope, or actual tree/canopy models).
 -->
 <sdf version="1.9">
   <world name="orchard_placeholder">
@@ -68,21 +76,24 @@
       </link>
     </model>
 
-    <!-- Simplified tree-trunk obstacles: 3x3 grid, 3m spacing, radius 0.15m,
-         height 1.5m. Not real tree/canopy models -- just enough geometry
-         for the 2D LiDAR to detect and for SLAM/Nav2 to map and plan around. -->
+    <!-- Irregularly placed tree-trunk obstacles: 13 trees, jittered
+         positions (min 1.6m trunk-center separation), varied radius
+         (0.13-0.19m) and height (1.32-1.79m). Not real tree/canopy
+         models -- just enough geometry for the 2D LiDAR to detect and
+         for SLAM/Nav2 to map and plan around, without the perfect-grid
+         repetition that risked SLAM perceptual aliasing. -->
     <model name="tree_trunk_1">
       <static>true</static>
-      <pose>3 -3 0.75 0 0 0</pose>
+      <pose>3.31 -4.04 0.8 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.19</radius><length>1.6</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.19</radius><length>1.6</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -94,16 +105,16 @@
 
     <model name="tree_trunk_2">
       <static>true</static>
-      <pose>3 0 0.75 0 0 0</pose>
+      <pose>2.51 -0.61 0.83 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.18</radius><length>1.66</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.18</radius><length>1.66</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -115,16 +126,16 @@
 
     <model name="tree_trunk_3">
       <static>true</static>
-      <pose>3 3 0.75 0 0 0</pose>
+      <pose>3.52 3.39 0.895 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.16</radius><length>1.79</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.16</radius><length>1.79</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -136,16 +147,16 @@
 
     <model name="tree_trunk_4">
       <static>true</static>
-      <pose>6 -3 0.75 0 0 0</pose>
+      <pose>6.86 -3.91 0.79 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.15</radius><length>1.58</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.15</radius><length>1.58</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -157,16 +168,16 @@
 
     <model name="tree_trunk_5">
       <static>true</static>
-      <pose>6 0 0.75 0 0 0</pose>
+      <pose>5.83 -1.03 0.805 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.19</radius><length>1.61</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.19</radius><length>1.61</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -178,16 +189,16 @@
 
     <model name="tree_trunk_6">
       <static>true</static>
-      <pose>6 3 0.75 0 0 0</pose>
+      <pose>5.38 3.01 0.795 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.19</radius><length>1.59</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.19</radius><length>1.59</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -199,16 +210,16 @@
 
     <model name="tree_trunk_7">
       <static>true</static>
-      <pose>9 -3 0.75 0 0 0</pose>
+      <pose>9.33 0.1 0.66 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.18</radius><length>1.32</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.18</radius><length>1.32</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -220,16 +231,16 @@
 
     <model name="tree_trunk_8">
       <static>true</static>
-      <pose>9 0 0.75 0 0 0</pose>
+      <pose>8.38 3.2 0.72 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.14</radius><length>1.44</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.14</radius><length>1.44</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>
@@ -241,16 +252,100 @@
 
     <model name="tree_trunk_9">
       <static>true</static>
-      <pose>9 3 0.75 0 0 0</pose>
+      <pose>4.87 1.01 0.71 0 0 0</pose>
       <link name="link">
         <collision name="collision">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.13</radius><length>1.42</length></cylinder>
           </geometry>
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder><radius>0.15</radius><length>1.5</length></cylinder>
+            <cylinder><radius>0.13</radius><length>1.42</length></cylinder>
+          </geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.35 0.22 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="tree_trunk_10">
+      <static>true</static>
+      <pose>7.87 -1.16 0.72 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder><radius>0.13</radius><length>1.44</length></cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder><radius>0.13</radius><length>1.44</length></cylinder>
+          </geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.35 0.22 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="tree_trunk_11">
+      <static>true</static>
+      <pose>5.01 -4.61 0.74 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder><radius>0.17</radius><length>1.48</length></cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder><radius>0.17</radius><length>1.48</length></cylinder>
+          </geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.35 0.22 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="tree_trunk_12">
+      <static>true</static>
+      <pose>11.05 0.8 0.7 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder><radius>0.15</radius><length>1.4</length></cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder><radius>0.15</radius><length>1.4</length></cylinder>
+          </geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.35 0.22 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="tree_trunk_13">
+      <static>true</static>
+      <pose>1.51 3.52 0.885 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <cylinder><radius>0.14</radius><length>1.77</length></cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder><radius>0.14</radius><length>1.77</length></cylinder>
           </geometry>
           <material>
             <ambient>0.3 0.2 0.1 1</ambient>

@@ -40,7 +40,9 @@ Simulation should support the CAD/URDF pipeline, orchard navigation, perception 
 A working first-sim ROS2 workspace exists in `ROS2_WS/src/`:
 - `cashew_robot_description`: Xacro model matching the frames from `Sensor Mounting and TF Frames.md` and `URDF Xacro Structure Plan.md` (`base_link`, `chassis_link`, 4 wheel links, camera/lidar/imu/estop links, collector mount reservation). Dimensions are provisional (see file header in `properties.xacro`).
 - `cashew_robot_bringup`: RViz-only visualization launch (no physics).
-- `cashew_robot_gazebo`: gz-sim spawn into a placeholder flat-ground world (not yet the real orchard world), `ros_gz_bridge` for camera/lidar/imu/clock topics, `diff_drive_controller` via `gz_ros2_control`.
+- `cashew_robot_gazebo`: gz-sim spawn into a placeholder world (not yet the real orchard world), `ros_gz_bridge` for camera/lidar/imu/clock topics, `diff_drive_controller` via `gz_ros2_control`. Both `camera_front/image_raw` and `camera_down/image_raw` publish real image data (confirmed streaming) -- no perception/detection pipeline reads them yet, that's a separate, not-yet-started roadmap item.
+
+**World update — 2026-07-02:** replaced the flat ground + perfect 3x3 tree grid with flat ground + 13 irregularly placed, varied-size (0.13-0.19m radius, 1.3-1.8m height) tree trunks. Motivated by a suspected SLAM perceptual-aliasing issue from the regular grid (see [[SLAM and Navigation]]); a re-test on the irregular world did not reproduce that issue's specific signature. Still just cylinder placeholders -- no soil texture, canopy, leaves, or slope.
 
 **Locomotion for this first sim is Husky-style 4-wheel skid-steer (regular wheels + `diff_drive_controller`), not the Phase 2 mecanum plan** — see the decision entry in [[Locomotion System]]. Verified end-to-end: wheel joints spin at the commanded rate, `/diff_drive_controller/odom` position advances correctly, keyboard teleop drives it via a `twist_stamper` bridge (this ros2_controllers version only accepts `TwistStamped`, not plain `Twist`).
 

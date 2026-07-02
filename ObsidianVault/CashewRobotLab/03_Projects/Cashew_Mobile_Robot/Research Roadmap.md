@@ -96,7 +96,7 @@ Create a simulation workflow that tests the robot before hardware deployment.
 
 ### Simulation questions
 - ~~Which ROS 2 distribution and Gazebo version will be used?~~ Decided 2026-07-01: Jazzy + Gazebo Harmonic — see [[ROS2 Simulation]].
-- What simulated orchard world is needed: soil, trees, leaves, fallen cashews, slope, obstacles, and lighting? (still open — current world is flat ground + a 3x3 grid of simplified tree-trunk cylinders, added 2026-07-01 to unblock SLAM/Nav2 testing; still no soil texture, real tree/canopy models, slope, or fallen-cashew objects)
+- What simulated orchard world is needed: soil, trees, leaves, fallen cashews, slope, obstacles, and lighting? (still open — current world is flat ground + 13 irregularly placed, varied-size tree-trunk cylinders (updated 2026-07-02 from an original perfect 3x3 grid, to unblock SLAM/Nav2 testing and avoid a suspected SLAM aliasing issue); still no soil texture, real tree/canopy models, slope, or fallen-cashew objects)
 - What sensor stack is realistic: RGB camera, depth camera, LiDAR, IMU, wheel odometry, GPS, or RTK-GPS? (front + down camera, 2D LiDAR, IMU modeled in the first-sim URDF; GPS/RTK not yet added)
 - How will collection and separation be represented in simulation? (not started)
 

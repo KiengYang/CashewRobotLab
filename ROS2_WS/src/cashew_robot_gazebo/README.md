@@ -2,12 +2,12 @@
 
 First-sim Gazebo (gz-sim / Gazebo Harmonic) integration: Husky-style 4-wheel
 skid-steer, `diff_drive_controller` via `gz_ros2_control`, a flat-ground
-world with a 3x3 grid of tree-trunk obstacles for SLAM/Nav2 to map and plan
-around (see `cashew_robot_navigation`).
+world with 13 irregularly placed tree-trunk obstacles for SLAM/Nav2 to map
+and plan around (see `cashew_robot_navigation`).
 
 | File | Purpose |
 |---|---|
-| `worlds/orchard_placeholder.sdf` | Flat ground + 3x3 grid of simplified tree-trunk cylinders (3m spacing). The real orchard world (soil texture, actual tree/canopy models, slope, fallen cashews) is a later Phase 4 deliverable. |
+| `worlds/orchard_placeholder.sdf` | Flat ground + 13 irregularly placed, varied-size tree-trunk cylinders (2026-07-02; originally a perfect 3x3 grid, replaced after it was suspected of causing SLAM perceptual aliasing -- see `cashew_robot_navigation`'s README). The real orchard world (soil texture, actual tree/canopy models, slope, fallen cashews) is a later Phase 4 deliverable. |
 | `config/controllers.yaml` | `controller_manager` + `diff_drive_controller` params, loaded by the `gz_ros2_control` plugin in `cashew_robot_description`. |
 | `config/bridge.yaml` | `ros_gz_bridge` topic map: `/clock` and the camera/LiDAR/IMU sensor topics (Gazebo -> ROS2 only; `/cmd_vel` and `/odom` are already native ROS2 via `gz_ros2_control`). |
 | `launch/gazebo.launch.py` | Starts gz-sim with the world, spawns the robot from `/robot_description`, starts the bridge, spawns `joint_state_broadcaster` + `diff_drive_controller`. Sets `GZ_IP=127.0.0.1` (gz-transport discovery fix, see below). Runs **headless by default** (`headless:=true`) -- the gz-sim GUI alone dropped `real_time_factor` to ~0.33 on this machine, which broke a long chain of Nav2 timing assumptions (see `cashew_robot_navigation`'s README). Pass `headless:=false` to get the GUI back for visual debugging. |

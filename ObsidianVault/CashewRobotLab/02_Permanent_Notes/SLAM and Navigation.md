@@ -55,6 +55,13 @@ Chased the "Failed to create a plan" / repeated-recovery flakiness from the prev
 
 **Remaining failure mode, root-caused rather than chased further:** a second trial (farther goal, more driving/turning accumulated in the same SLAM session first) failed again with persistent "collision ahead" / recoveries — but this time the local costmap showed 21 fully-lethal + 286 near-lethal cells directly around the robot despite being >2.5m from any real tree. This is a **SLAM mapping artifact, not a Nav2 bug**: `slam_toolbox`'s scan matcher likely suffered perceptual aliasing from the 3x3 grid of identical, regularly-spaced tree trunks (a classic failure mode for scan-matching SLAM in repetitive environments), inserting a phantom obstacle near the robot's actual position. This points at the *test world's* repetitive geometry as the next thing to fix, not further Nav2 tuning — see [[ROS2 Simulation]] and the Research Roadmap's still-open "real orchard world" item. An irregular, non-grid obstacle layout should avoid this specific aliasing failure mode.
 
+## Irregular World Re-test — 2026-07-02
+Replaced the perfect 3x3 tree grid with 13 irregularly placed, varied-size trees (see [[ROS2 Simulation]]) and re-ran extended-driving + multi-goal trials specifically looking for the earlier phantom "no real tree nearby, but costmap says lethal" signature.
+
+**Result: that specific signature did not recur.** Every "Start occupied" / "collision ahead" event this round traced back to genuine tree proximity (e.g. the robot ending up 0.24m from `tree_trunk_9`'s center — an actual near-collision, not a phantom). One goal made large, real progress across a path that legitimately threaded near two real trees before finally succeeding close to the target. This is consistent with (though doesn't rigorously prove) the perceptual-aliasing hypothesis: a non-repetitive obstacle layout removed the one clean case of "obstacle where nothing exists" observed on the old grid world.
+
+**Caveat:** this was a single re-test session, not an exhaustive multi-trial statistical comparison — worth keeping an eye out for a recurrence before fully closing this out. If it does recur on the irregular world, the next suspect would be timing (real_time_factor dips) rather than world geometry.
+
 **Engineering gotchas worth remembering:**
 - `async_slam_toolbox_node` is a lifecycle node — launching it as a plain `Node` (not `LifecycleNode` + autostart events) leaves it permanently `unconfigured`, subscribed to nothing. Reuse `slam_toolbox`'s own `online_async_launch.py` rather than reimplementing the lifecycle dance.
 - `nav2_bringup`'s `navigation_launch.py` hardcodes `route_server`, `collision_monitor`, and `docking_server` into its lifecycle node list; giving them empty/minimal config to avoid needing them crashes them outright (SIGABRT) rather than no-op'ing, which aborts the *entire* lifecycle bringup. Simplest fix: write a custom launch file listing only the servers actually needed.
@@ -67,5 +74,6 @@ Chased the "Failed to create a plan" / repeated-recovery flakiness from the prev
 ## Open Questions
 - TODO: Decide whether full SLAM, row-following, waypoint navigation, or a hybrid method is most realistic.
 - TODO: Compare orchard navigation papers from [[Paper Search - Cashew Mobile Robot]].
-- TODO: Give the test world irregular obstacle placement (not a perfect repeating grid) to test whether that resolves the SLAM perceptual-aliasing phantom-obstacle issue found this round.
+- ~~Give the test world irregular obstacle placement...~~ Done 2026-07-02, see "Irregular World Re-test" above -- the specific phantom-obstacle signature didn't recur, but keep watching for it.
 - TODO: Once goal completion is reliable across a repeatable set of trials, define failure recovery behavior for the actual orchard use case (not just generic Nav2 recoveries).
+- TODO: Start the perception pipeline -- `camera_front`/`camera_down` publish real images (confirmed streaming, viewable in `cashew_robot_navigation/rviz/nav2_with_cameras.rviz`) but nothing processes them yet. No cashew-nut/debris detector exists.
